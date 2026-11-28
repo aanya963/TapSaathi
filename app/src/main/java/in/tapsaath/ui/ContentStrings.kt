@@ -1,0 +1,46 @@
+package `in`.tapsaath.ui
+
+import `in`.tapsaath.R
+
+// Explicit mapping makes missing workflow content fail early; no reflective resource lookup.
+val contentStrings: Map<String, Int> = mapOf(
+    "photo_title" to R.string.photo_title,
+    "size_title" to R.string.size_title,
+    "understand_title" to R.string.understand_title,
+    "photo_1_instruction" to R.string.photo_1_instruction,
+    "photo_1_screen" to R.string.photo_1_screen,
+    "photo_1_help" to R.string.photo_1_help,
+    "photo_2_instruction" to R.string.photo_2_instruction,
+    "photo_2_screen" to R.string.photo_2_screen,
+    "photo_2_help" to R.string.photo_2_help,
+    "photo_3_instruction" to R.string.photo_3_instruction,
+    "photo_3_screen" to R.string.photo_3_screen,
+    "photo_3_help" to R.string.photo_3_help,
+    "photo_4_instruction" to R.string.photo_4_instruction,
+    "photo_4_screen" to R.string.photo_4_screen,
+    "photo_4_help" to R.string.photo_4_help,
+    "photo_5_instruction" to R.string.photo_5_instruction,
+    "photo_5_screen" to R.string.photo_5_screen,
+    "photo_5_help" to R.string.photo_5_help,
+    "photo_6_instruction" to R.string.photo_6_instruction,
+    "photo_6_screen" to R.string.photo_6_screen,
+    "photo_6_help" to R.string.photo_6_help,
+    "size_1_instruction" to R.string.size_1_instruction,
+    "size_1_screen" to R.string.size_1_screen,
+    "size_1_help" to R.string.size_1_help,
+    "size_2_instruction" to R.string.size_2_instruction,
+    "size_2_screen" to R.string.size_2_screen,
+    "size_2_help" to R.string.size_2_help,
+    "size_3_instruction" to R.string.size_3_instruction,
+    "size_3_screen" to R.string.size_3_screen,
+    "size_3_help" to R.string.size_3_help,
+    "size_4_instruction" to R.string.size_4_instruction,
+    "size_4_screen" to R.string.size_4_screen,
+    "size_4_help" to R.string.size_4_help,
+    "understand_1_instruction" to R.string.understand_1_instruction,
+    "understand_1_screen" to R.string.understand_1_screen,
+    "understand_1_help" to R.string.understand_1_help,
+    "understand_2_instruction" to R.string.understand_2_instruction,
+    "understand_2_screen" to R.string.understand_2_screen,
+    "understand_2_help" to R.string.understand_2_help
+)
