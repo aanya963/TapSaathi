@@ -16,3 +16,5 @@ backend/.deploy-result.txt
 backend/.connection.json
 .private-signing/
 dist/
+__pycache__/
+*.pyc

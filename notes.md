@@ -1,0 +1,1 @@
+use ./scripts/start-emulator.sh in one VS Code terminal and leave it open. In a second terminal, run ./scripts/run-app.sh
