@@ -8,7 +8,7 @@ the SDK. Unlike a web app, Android code is compiled into an APK installed on an
 emulator or device. Gradle resolves libraries, compiles Kotlin and resources, runs
 tests, and packages the APK; the included wrapper pins its version.
 
-Open `/Users/aanya/Desktop/Phone Saathi` in Android Studio. Wait for Gradle sync.
+Open your copy of the project folder in Android Studio. Wait for Gradle sync.
 Use a current stable Studio version supporting AGP 9.2. Choose its embedded JDK
 under Settings → Build Tools → Gradle. The project uses AGP built-in Kotlin,
 so **do not add a separate `org.jetbrains.kotlin.android` plugin**.
@@ -26,7 +26,7 @@ These are verified release lines, not a claim that each dependency is the newest
 
 Tools → SDK Manager → SDK Platforms: install API **37**.
 SDK Tools: install Build-Tools **36.0.0**, Platform-Tools, Emulator and Command-line
-Tools (latest). The typical SDK path is `/Users/aanya/Library/Android/sdk`.
+Tools (latest). The typical SDK path is `~/Library/Android/sdk`.
 
 Device Manager → Create Virtual Device → Pixel → API 37 **ARM64** image → Finish.
 Boot the device and click Run with the `app` configuration selected. On a low-memory
@@ -50,17 +50,17 @@ Android Studio can create ignored `local.properties` containing your SDK path.
 ## Build, test and install
 
 ```sh
-cd '/Users/aanya/Desktop/Phone Saathi'
+# Run from the project folder. Use `adb -d` (phone) or `adb -e` (emulator) if both are connected.
 export JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home'
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew --version
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 "$ANDROID_HOME/platform-tools/adb" devices
-"$ANDROID_HOME/platform-tools/adb" install -r /Users/aanya/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk
+"$ANDROID_HOME/platform-tools/adb" install -r "$HOME/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk"
 "$ANDROID_HOME/platform-tools/adb" shell am start -n in.tapsaath/.MainActivity
 ```
 
-Unit test reports: `/Users/aanya/Library/Caches/TapSaath/app-build/reports/tests/testDebugUnitTest/index.html`.
+Unit test reports: `~/Library/Caches/TapSaath/app-build/reports/tests/testDebugUnitTest/index.html`.
 To test domain code without the SDK, use `./gradlew -p tools/domain-tests test`;
 reports are at `tools/domain-tests/build/reports/tests/test/index.html`.
 

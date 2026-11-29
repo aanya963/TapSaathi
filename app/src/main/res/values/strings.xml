@@ -15,7 +15,7 @@
     <string name="hinglish">Hinglish</string>
     <string name="voice_status">Voice is available when Android has a recognition service and Hindi TTS voice installed.</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_detail">No screen sharing or image uploads. Microphone is used only after you tap and grant permission. Android’s speech provider may process audio online. TapSaath saves only your language preference.</string>
+    <string name="privacy_detail">Screen sharing happens only when you start it. When you tap Analyze or ask about the screen, one image goes through your private server to Google Gemini; TapSaath does not save it. With permission, the microphone is used when you tap to speak or while Hands-free is on. Android’s speech provider may process audio online. TapSaath saves your language choices and your AI connection (token encrypted).</string>
     <string name="demo_setting">Demo mode: on · local only</string>
     <string name="capture_status">Screen sharing sends selected test frames only when requested.</string>
     <string name="overlay_status">Floating assistant: available with permission</string>
@@ -92,7 +92,7 @@
     <string name="voice_denied">Microphone permission is needed. Tap to retry, or allow Microphone in Android app settings.</string>
     <string name="voice_network">Speech service could not connect. Check your connection and retry.</string>
     <string name="voice_retry">Could not understand. Tap the microphone to try again.</string>
-    <string name="voice_unknown">Try: send a photo, change text size, or understand this screen.</string>
+    <string name="voice_unknown">For help with your own screen, tap Share screen first. Demos: send a photo, change text size, or understand this screen.</string>
     <string name="voice_privacy">Push to talk. Android’s speech provider may send audio to its servers. Tap again to cancel. No recording is saved by TapSaath.</string>
     <string name="voice_on">Spoken guidance</string>
     <string name="voice_speed">Speech speed</string>
@@ -152,4 +152,14 @@
     <string name="task_finished">I’ve completed the task</string>
     <string name="live_completed_detail">You confirmed the task is complete. Screen sharing has stopped.</string>
     <string name="live_cancelled_detail">Guidance ended. You can start a new task when you need help.</string>
+    <string name="screen_error_no_frame">No screen image arrived. Wait a few seconds, then tap Analyze again.</string>
+    <string name="screen_error_sensitive">This screen may contain private information. Stop screen sharing.</string>
+    <string name="screen_error_blank">The screen is blank or protected. Try another screen with readable text.</string>
+    <string name="screen_error_wait">Wait a moment, then try again.</string>
+    <string name="screen_error_quota">The free AI limit is used up. Try again later.</string>
+    <string name="screen_error_connection">The AI connection is not working. Check it in Settings.</string>
+    <string name="screen_error_paused">Guidance is paused. Tap Resume first.</string>
+    <string name="screen_error_ai">The AI could not give a usable answer this time. Tap Analyze again.</string>
+    <string name="screen_error_general">The screen could not be analyzed. Check your internet and try again.</string>
+    <string name="hands_free_heard">I heard: %1$s</string>
 </resources>

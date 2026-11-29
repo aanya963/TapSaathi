@@ -15,7 +15,7 @@
     <string name="hinglish">Hinglish</string>
     <string name="voice_status">आवाज़ के लिए Android में recognition सेवा और हिन्दी TTS आवाज़ होनी चाहिए।</string>
     <string name="privacy">गोपनीयता</string>
-    <string name="privacy_detail">स्क्रीन शेयरिंग और इमेज अपलोड बंद हैं। टैप और अनुमति के बाद ही माइक्रोफ़ोन इस्तेमाल होता है। Android की speech सेवा ऑडियो ऑनलाइन प्रोसेस कर सकती है। TapSaath सिर्फ़ भाषा की पसंद सहेजता है।</string>
+    <string name="privacy_detail">स्क्रीन शेयरिंग आपके चालू करने पर ही होती है। Analyze दबाने या स्क्रीन के बारे में पूछने पर एक तस्वीर आपके निजी सर्वर से Google Gemini को भेजी जाती है; TapSaath उसे सहेजता नहीं। माइक्रोफ़ोन अनुमति के बाद, बोलने के लिए टैप करने पर या Hands-free चालू होने पर इस्तेमाल होता है। Android की speech सेवा ऑडियो ऑनलाइन प्रोसेस कर सकती है। TapSaath भाषा की पसंद और आपका AI कनेक्शन (टोकन एन्क्रिप्टेड) सहेजता है।</string>
     <string name="demo_setting">डेमो मोड: चालू · सिर्फ़ फ़ोन पर</string>
     <string name="capture_status">सिर्फ़ आपके पूछने पर नमूना स्क्रीन भेजी जाती है।</string>
     <string name="overlay_status">फ़्लोटिंग असिस्टेंट: अनुमति के साथ उपलब्ध</string>
@@ -92,7 +92,7 @@
     <string name="voice_denied">माइक्रोफ़ोन की अनुमति चाहिए। फिर टैप करें या Android ऐप सेटिंग में अनुमति दें।</string>
     <string name="voice_network">Speech सेवा कनेक्ट नहीं हो सकी। इंटरनेट जाँचें और फिर कोशिश करें।</string>
     <string name="voice_retry">समझ नहीं आया। फिर कोशिश करने के लिए माइक्रोफ़ोन दबाएँ।</string>
-    <string name="voice_unknown">कहें: फ़ोटो भेजनी है, अक्षर बड़े करने हैं, या यह स्क्रीन समझाओ।</string>
+    <string name="voice_unknown">अपनी स्क्रीन पर मदद के लिए पहले Share screen दबाएँ। डेमो के लिए कहें: फ़ोटो भेजनी है, अक्षर बड़े करने हैं, या यह स्क्रीन समझाओ।</string>
     <string name="voice_privacy">टैप करके बोलें। Android की speech सेवा ऑडियो अपने सर्वर पर भेज सकती है। रद्द करने के लिए फिर टैप करें। TapSaath रिकॉर्डिंग नहीं सहेजता।</string>
     <string name="voice_on">बोलकर मार्गदर्शन</string>
     <string name="voice_speed">बोलने की गति</string>
@@ -152,4 +152,14 @@
     <string name="task_finished">मैंने काम पूरा कर लिया</string>
     <string name="live_completed_detail">आपने काम पूरा होने की पुष्टि की। स्क्रीन शेयरिंग बंद हो गई है।</string>
     <string name="live_cancelled_detail">मार्गदर्शन बंद हुआ। मदद चाहिए तो नया काम शुरू करें।</string>
+    <string name="screen_error_no_frame">स्क्रीन की तस्वीर नहीं मिली। कुछ सेकंड बाद फिर Analyze दबाएँ।</string>
+    <string name="screen_error_sensitive">इस स्क्रीन पर निजी जानकारी हो सकती है। स्क्रीन शेयरिंग बंद करें।</string>
+    <string name="screen_error_blank">स्क्रीन खाली या सुरक्षित है। पढ़े जा सकने वाले टेक्स्ट वाली दूसरी स्क्रीन आज़माएँ।</string>
+    <string name="screen_error_wait">थोड़ा रुककर फिर कोशिश करें।</string>
+    <string name="screen_error_quota">AI की मुफ़्त सीमा पूरी हो गई। बाद में कोशिश करें।</string>
+    <string name="screen_error_connection">AI कनेक्शन काम नहीं कर रहा। सेटिंग्स में कनेक्शन जाँचें।</string>
+    <string name="screen_error_paused">मार्गदर्शन रुका हुआ है। पहले जारी रखें दबाएँ।</string>
+    <string name="screen_error_ai">इस बार AI से सही जवाब नहीं मिला। फिर Analyze दबाएँ।</string>
+    <string name="screen_error_general">स्क्रीन समझी नहीं जा सकी। इंटरनेट जाँचकर फिर कोशिश करें।</string>
+    <string name="hands_free_heard">मैंने सुना: %1$s</string>
 </resources>

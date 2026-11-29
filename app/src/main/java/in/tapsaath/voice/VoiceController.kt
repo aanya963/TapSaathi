@@ -21,6 +21,9 @@ class VoiceController(private val context: Context, private val result: (String)
     var enabled by mutableStateOf(true)
     var speed by mutableFloatStateOf(1f)
     var onListeningChanged: ((Boolean) -> Unit)? = null
+    /** Called once a listen attempt ends, with the final status and whatever was heard. */
+    var onOutcome: ((Int, String) -> Unit)? = null
+    private fun finished() { onOutcome?.invoke(status, transcript) }
     private val owner=java.util.UUID.randomUUID().toString()
     private var recognizer: SpeechRecognizer? = null
     private var pending: String? = null
@@ -57,7 +60,7 @@ class VoiceController(private val context: Context, private val result: (String)
     fun listen() {
         if (closed || listening) return
         stop()
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) { status = R.string.voice_no_recognizer; return }
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) { status = R.string.voice_no_recognizer; transcript=""; finished(); return }
         transcript="";audioLevel=0f;hasAudioLevels=false
         AudioActivity.releaseWakeInput?.invoke()
         val current = ++generation
@@ -92,6 +95,7 @@ class VoiceController(private val context: Context, private val result: (String)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> R.string.voice_network
                     else -> R.string.voice_retry
                 }
+                finished()
             }
             override fun onResults(results: Bundle?) {
                 if (current != generation || closed) return
@@ -100,6 +104,7 @@ class VoiceController(private val context: Context, private val result: (String)
                 status = R.string.voice_ready
                 transcript=text?.take(600).orEmpty()
                 if (text.isNullOrBlank()) status = R.string.voice_retry else if (!result(text)) status = R.string.voice_unknown
+                finished()
             }
         })
         AudioActivity.setRecording(owner,true)
@@ -113,9 +118,9 @@ class VoiceController(private val context: Context, private val result: (String)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             })
-            timeout = Runnable { if (listening) { stop(); status = R.string.voice_no_speech } }.also { main.postDelayed(it, 20000) }
-        } catch (_: SecurityException) { cancelRecognition(); status = R.string.voice_denied }
-        catch (_: RuntimeException) { cancelRecognition(); status = R.string.voice_retry }
+            timeout = Runnable { if (listening) { stop(); status = R.string.voice_no_speech; finished() } }.also { main.postDelayed(it, 20000) }
+        } catch (_: SecurityException) { cancelRecognition(); status = R.string.voice_denied; finished() }
+        catch (_: RuntimeException) { cancelRecognition(); status = R.string.voice_retry; finished() }
     }
     fun message(id: Int) { status = id }
     private fun cancelRecognition() {

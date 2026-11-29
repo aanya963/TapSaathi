@@ -9,7 +9,8 @@ The older milestone notes below are historical.
 
 Floating guidance is now implemented: [how to enable it](docs/FLOATING.md).
 It stays over other apps and shares the current manual demo task. It does not
-read their screens, and “Hello Saathi” wake-word activation is not available yet.
+read their screens unless you start screen sharing. The hands-free wake phrase is
+“Hello Assistant”; “Hello Saathi” is not supported.
 Generated Android build output now uses `~/Library/Caches/TapSaath/app-build`
 to avoid recurring numbered duplicate files in the Desktop folder.
 
@@ -29,7 +30,7 @@ It uses the installed command-line SDK and one ARM64 emulator.
 
 1. Install the **Apple chip** build of [Android Studio](https://developer.android.com/studio).
    Move it to `/Applications`, open it, and complete its Standard Setup Wizard.
-2. Open **this directory** (`/Users/aanya/Desktop/Phone Saathi`), rather than creating
+2. Open **this directory** (your copy of the repository), rather than creating
    another project. Let Android Studio sync Gradle.
 3. In **Tools → SDK Manager**, install Android SDK Platform **37**, Android SDK
    Build-Tools **36.0.0**, Android SDK Platform-Tools, Android Emulator, and
@@ -50,16 +51,17 @@ phone installation, troubleshooting, Android concepts, and future integrations.
 After Android Studio and the SDK are installed:
 
 ```sh
-cd '/Users/aanya/Desktop/Phone Saathi'
+# Run from the project folder.
 export JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home'
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
-"$ANDROID_HOME/platform-tools/adb" install -r /Users/aanya/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk
+# -d installs on a USB phone; use -e for an emulator.
+"$ANDROID_HOME/platform-tools/adb" -d install -r "$HOME/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk"
 ```
 
 If SDK discovery fails, let Android Studio create ignored `local.properties`, or
-create it with `sdk.dir=/Users/aanya/Library/Android/sdk`. The APK is generated at
-`/Users/aanya/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk`. A debug APK is free to build and
+create it with `sdk.dir=/Users/<your-username>/Library/Android/sdk`. The APK is generated at
+`~/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk`. A debug APK is free to build and
 sideload; no Play Store account is required.
 
 Test just the pure Kotlin reducer, without an Android SDK:

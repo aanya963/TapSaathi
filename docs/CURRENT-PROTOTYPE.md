@@ -70,15 +70,17 @@ need validation; no production reliability is claimed.
 
 ## Private backend
 
-Cloudflare Worker: https://tapsaath-prototype-a1d3bc.wordpopup.workers.dev
+Deploy your own Cloudflare Worker (see [backend/README.md](../backend/README.md));
+`scripts/deploy-ai.sh` prints its URL. `python3 scripts/pair-ai.py -d` pairs a USB
+phone (`-e` for an emulator).
 
 Authorization requires a revocable private token. Gemini's key is only a Worker
 secret. The Android pairing token is encrypted with Android Keystore. Debug-only
 ADB pairing imports a private file once, then deletes it. Never paste secrets into
 chat or commit backend/.dev.vars. The selected model is gemini-3.5-flash-lite,
-verified on this account with billing off and tested on a generated dummy image.
-No paid model or fallback is selected. Verify account-specific free-tier limits
-again before changing the model or project. The private prototype is limited to
+which `scripts/configure-ai.sh` marks as free-tier confirmed without checking billing.
+No paid model or fallback is selected. Check yourself that billing is off and verify
+your account's free-tier limits before using it. The private prototype is limited to
 4 calls/minute per Cloudflare location and at least 8 seconds between app analyses.
 
 ## What remains outside this prototype

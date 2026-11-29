@@ -22,7 +22,10 @@ object AssistantInput {
                 if(command==Command.PAUSE){SessionStore.start(WorkflowId.UNDERSTAND);SessionStore.send(Command.PAUSE);return true}
                 ScreenContextStore.request(text);return true
             }
-            SessionStore.start(VoiceCommandParser.task(text)?:WorkflowId.UNDERSTAND)
+            // Without a shared screen only the named demos exist; never swap another request for a demo.
+            val task=VoiceCommandParser.task(text)
+            if(task==null && !ScreenContextStore.sharing.value)return false
+            SessionStore.start(task?:WorkflowId.UNDERSTAND)
             SessionStore.userTask=text.take(600)
             if(ScreenContextStore.sharing.value)ScreenContextStore.request()
             return true

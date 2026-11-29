@@ -27,7 +27,8 @@ manual demo completion, not evidence of an action in another application.
 
 ## Configured voice emulator
 
-The default emulator is now `TapSaathVoice`, Android 16 Google Play ARM64.
+`scripts/start-emulator.sh` prefers a virtual device named `TapSaathVoice`. On the
+original author's machine it was Android 16 Google Play ARM64.
 Queries verified GoogleTTSRecognitionService, AiAiSpeechRecognitionService and
 GoogleTtsService installed. The old `TapSaath` AOSP image lacked these services.
 Use `./scripts/check-voice.sh` to inspect the current emulator. Host microphone
