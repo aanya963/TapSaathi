@@ -67,7 +67,6 @@ fun TapSaathApp(model: TapSaathViewModel, voiceRequest: Int = 0) {
     val sharing by ScreenContextStore.sharing.collectAsStateWithLifecycle()
     val screenBusy by ScreenContextStore.busy.collectAsStateWithLifecycle()
     val screenGuide by ScreenContextStore.guide.collectAsStateWithLifecycle()
-    val screenRepeat by ScreenContextStore.repeats.collectAsStateWithLifecycle()
     val screenError by ScreenContextStore.error.collectAsStateWithLifecycle()
     val handsFree by WakeState.enabled.collectAsStateWithLifecycle()
     val wakeStatus by WakeState.status.collectAsStateWithLifecycle()
@@ -81,6 +80,8 @@ fun TapSaathApp(model: TapSaathViewModel, voiceRequest: Int = 0) {
             VoiceController(voiceContext.applicationContext) { text -> AssistantInput.handle(text)
             }.apply { enabled = SessionStore.speechEnabled.value; speed = SessionStore.speechSpeed; recognitionLocale=SessionStore.recognitionLocale }
         }
+        val savedRecognitionLocale by model.recognitionLocale.collectAsStateWithLifecycle()
+        LaunchedEffect(savedRecognitionLocale) { voice.recognitionLocale = savedRecognitionLocale }
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         DisposableEffect(voice, lifecycle) {
             val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) voice.stop() }
@@ -160,9 +161,6 @@ fun TapSaathApp(model: TapSaathViewModel, voiceRequest: Int = 0) {
             else if (Settings.canDrawOverlays(voiceContext)) enableFloating()
             else overlayPermission.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${voiceContext.packageName}")))
         }
-        LaunchedEffect(screenGuide,screenRepeat,floating) {
-            if(sharing&&!floating&&screenGuide!=null && session?.state!=AssistantState.PAUSED)voice.speak(screenGuide!!.spoken)
-        }
         MaterialTheme(colorScheme = lightColorScheme(
             primary = Indigo, onPrimary = Color.White, background = WarmWhite,
             surface = Color.White, onSurface = Color(0xFF20243B),
@@ -193,8 +191,8 @@ fun TapSaathApp(model: TapSaathViewModel, voiceRequest: Int = 0) {
                             AiConnectionPanel()
                             Text(stringResource(R.string.recognition_language),style=MaterialTheme.typography.titleSmall)
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected=voice.recognitionLocale=="hi-IN",onClick={voice.recognitionLocale="hi-IN";SessionStore.recognitionLocale="hi-IN"},label={Text(stringResource(R.string.recognition_hindi))})
-                                FilterChip(selected=voice.recognitionLocale=="en-IN",onClick={voice.recognitionLocale="en-IN";SessionStore.recognitionLocale="en-IN"},label={Text(stringResource(R.string.recognition_english))})
+                                FilterChip(selected=voice.recognitionLocale=="hi-IN",onClick={voice.recognitionLocale="hi-IN";model.setRecognitionLocale("hi-IN")},label={Text(stringResource(R.string.recognition_hindi))})
+                                FilterChip(selected=voice.recognitionLocale=="en-IN",onClick={voice.recognitionLocale="en-IN";model.setRecognitionLocale("en-IN")},label={Text(stringResource(R.string.recognition_english))})
                             }
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Text(stringResource(R.string.voice_on),Modifier.weight(1f))
@@ -229,7 +227,12 @@ fun TapSaathApp(model: TapSaathViewModel, voiceRequest: Int = 0) {
                             }
                             FeatureActions(floating,toggleFloating,sharing,toggleScreen,handsFree,toggleWake)
                             if(handsFree)Text(stringResource(when(wakeStatus){"armed"->R.string.wake_armed;"loading"->R.string.wake_loading;"listening"->R.string.voice_listening;"speaking"->R.string.voice_speaking;else->R.string.wake_error}),style=MaterialTheme.typography.bodySmall,color=Indigo)
-                            if(screenError!=null)Text(screenError!!,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+                            val handsFreeResult by WakeState.result.collectAsStateWithLifecycle()
+                            handsFreeResult?.let { result ->
+                                if(result.heard.isNotBlank())Text(stringResource(R.string.hands_free_heard,result.heard),style=MaterialTheme.typography.bodyMedium)
+                                if(result.status!=R.string.voice_ready)VoiceStatus(result.status)
+                            }
+                            if(screenError!=null)Text(stringResource(screenErrorMessage(screenError!!)),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
                             if(sharing && session==null)Button(onClick={ScreenContextStore.request()},enabled=!screenBusy,modifier=Modifier.fillMaxWidth()){Text(stringResource(if(screenBusy)R.string.analyzing_screen else R.string.analyze_screen))}
                         }
                         Spacer(Modifier.height(12.dp))

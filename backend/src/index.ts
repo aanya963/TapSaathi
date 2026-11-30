@@ -18,6 +18,20 @@ export function validateGuide(v: any): boolean {
   return v.observed_ui_elements.every((e: any) => text(e.label, 100) && text(e.description, 200) &&
     (e.bounds === null || (Array.isArray(e.bounds) && e.bounds.length === 4 && e.bounds.every((n: any) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1) && e.bounds[0] + e.bounds[2] <= 1.001 && e.bounds[1] + e.bounds[3] <= 1.001 && e.bounds[2] > 0 && e.bounds[3] > 0)));
 }
+/** Repairs only optional fields. Required guidance and the sensitive-screen flag stay strictly validated. */
+export function sanitizeGuide(v: any): any {
+  if (!v || typeof v !== 'object') return v;
+  const goodBounds = (b: any) => Array.isArray(b) && b.length === 4 && b.every((n: any) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1) && b[0] + b[2] <= 1.001 && b[1] + b[3] <= 1.001 && b[2] > 0 && b[3] > 0;
+  const clip = (s: unknown, max: number) => typeof s === 'string' ? s.slice(0, max) : s;
+  return { ...v,
+    clarification_question: v.clarification_question ? clip(v.clarification_question, 600) : null,
+    observed_ui_elements: Array.isArray(v.observed_ui_elements) ? v.observed_ui_elements
+      .filter((e: any) => typeof e?.label === 'string' && e.label && typeof e.description === 'string' && e.description)
+      .slice(0, 12)
+      .map((e: any) => ({ label: clip(e.label, 100), description: clip(e.description, 200), bounds: goodBounds(e.bounds) ? e.bounds : null }))
+      : v.observed_ui_elements,
+  };
+}
 export function jpegDimensions(bytes: Uint8Array): [number, number] | null {
   if (bytes[0] !== 255 || bytes[1] !== 216) return null;
   let i = 2;
@@ -87,7 +101,7 @@ export async function handle(request: Request, env: Env, fetcher: typeof fetch =
     if(upstream.status===429)return fail('QUOTA_EXHAUSTED',429);
     if(!upstream.ok)return fail('UPSTREAM_UNAVAILABLE',502);
     const raw:any=await upstream.json();
-    const answer=JSON.parse(raw.candidates?.[0]?.content?.parts?.filter((p:any)=>typeof p.text==='string' && !p.thought).map((p:any)=>p.text).join('')??'');
+    const answer=sanitizeGuide(JSON.parse(raw.candidates?.[0]?.content?.parts?.filter((p:any)=>typeof p.text==='string' && !p.thought).map((p:any)=>p.text).join('')??''));
     if(!validateGuide(answer))return fail('INVALID_MODEL_RESPONSE',502);
     return json(answer);
   } catch(error){return fail(error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)?'UPSTREAM_TIMEOUT':'INVALID_MODEL_RESPONSE',502);}

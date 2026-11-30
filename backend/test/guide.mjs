@@ -17,4 +17,16 @@ test('rejects sensitive-context uploads not explicitly approved',async()=>{asser
 test('rejects oversized body',async()=>{const r=await handle(new Request('https://test.invalid/api/guide',{method:'POST',headers:auth,body:'x'.repeat(720001)}),env);assert.equal(r.status,413)});
 test('quota failure is explicit; no fallback model called',async()=>{let calls=0;const r=await handle(req(),env,async()=>{calls++;return new Response('',{status:429})});assert.equal(r.status,429);assert.equal(calls,1);assert.equal((await r.json()).error,'QUOTA_EXHAUSTED')});
 test('malformed model output is refused',async()=>{const r=await handle(req(),env,async()=>Response.json({candidates:[{content:{parts:[{text:'bad json'}]}}]}));assert.equal(r.status,502)});
+test('flaws in optional fields are dropped instead of failing the whole reply',async()=>{
+  const row=answer.observed_ui_elements[0];
+  const flawed={...answer,clarification_question:'',observed_ui_elements:[{...row,bounds:[900,100,950,400]},{...row,description:'d'.repeat(400)},{label:'',description:'no label',bounds:null},...Array(15).fill(row)]};
+  const r=await handle(req(),env,async()=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(flawed)}]}}]}));
+  assert.equal(r.status,200);const out=await r.json();
+  assert.equal(out.clarification_question,null);
+  assert.equal(out.observed_ui_elements.length,12);
+  assert.equal(out.observed_ui_elements[0].bounds,null);
+  assert.equal(out.observed_ui_elements[1].description.length,200);
+  assert.ok(out.observed_ui_elements.every(e=>e.label));
+});
+test('flaws in required fields are still refused',async()=>{const r=await handle(req(),env,async()=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify({...answer,next_instruction:''})}]}}]}));assert.equal(r.status,502)});
 test('valid vision response passes through',async()=>{const r=await handle(req(),env,async()=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(answer)}]}}]}));assert.equal(r.status,200);assert.deepEqual(await r.json(),answer)});

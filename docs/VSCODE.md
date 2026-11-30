@@ -2,11 +2,10 @@
 
 ## Voice emulator update
 
-`./scripts/start-emulator.sh` now starts **TapSaathVoice**, an Android 16 ARM64
-Google Play image (720p, 2 GB RAM, two cores). RecognitionService and Google TTS
-were verified installed. The original AOSP `TapSaath` has no speech engines.
-To start that old demo-only device explicitly, set `TAPSAATH_AVD=TapSaath`.
-Keep only one emulator running at a time.
+`./scripts/start-emulator.sh` starts the `TapSaathVoice` virtual device if it
+exists, otherwise the first one `emulator -list-avds` reports. To choose one, set
+`TAPSAATH_AVD=<name>`. Voice features need a Google Play image, because plain AOSP
+images have no speech engines. Keep only one emulator running at a time.
 
 For voice, open emulator Extended Controls (three dots) → Microphone and enable
 host microphone access. Allow macOS Microphone permission if prompted and grant
@@ -16,10 +15,11 @@ verification; engine installation alone does not prove successful recognition.
 
 ## Original local-demo setup
 
+The notes below describe the original author's machine; yours may differ.
 Android Studio is optional. The tools are installed in:
 
 ```text
-/Users/aanya/Library/Android/sdk
+~/Library/Android/sdk
 ```
 
 Installed for this project: ARM command-line tools, SDK Platform 37.0,

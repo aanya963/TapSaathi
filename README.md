@@ -9,7 +9,8 @@ The older milestone notes below are historical.
 
 Floating guidance is now implemented: [how to enable it](docs/FLOATING.md).
 It stays over other apps and shares the current manual demo task. It does not
-read their screens, and “Hello Saathi” wake-word activation is not available yet.
+read their screens unless you start screen sharing. The hands-free wake phrase is
+“Hello Assistant”; “Hello Saathi” is not supported.
 Generated Android build output now uses `~/Library/Caches/TapSaath/app-build`
 to avoid recurring numbered duplicate files in the Desktop folder.
 
@@ -29,7 +30,7 @@ It uses the installed command-line SDK and one ARM64 emulator.
 
 1. Install the **Apple chip** build of [Android Studio](https://developer.android.com/studio).
    Move it to `/Applications`, open it, and complete its Standard Setup Wizard.
-2. Open **this directory** (`/Users/aanya/Desktop/Phone Saathi`), rather than creating
+2. Open **this directory** (your copy of the repository), rather than creating
    another project. Let Android Studio sync Gradle.
 3. In **Tools → SDK Manager**, install Android SDK Platform **37**, Android SDK
    Build-Tools **36.0.0**, Android SDK Platform-Tools, Android Emulator, and
@@ -50,16 +51,17 @@ phone installation, troubleshooting, Android concepts, and future integrations.
 After Android Studio and the SDK are installed:
 
 ```sh
-cd '/Users/aanya/Desktop/Phone Saathi'
+# Run from the project folder.
 export JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home'
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
-"$ANDROID_HOME/platform-tools/adb" install -r /Users/aanya/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk
+# -d installs on a USB phone; use -e for an emulator.
+"$ANDROID_HOME/platform-tools/adb" -d install -r "$HOME/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk"
 ```
 
 If SDK discovery fails, let Android Studio create ignored `local.properties`, or
-create it with `sdk.dir=/Users/aanya/Library/Android/sdk`. The APK is generated at
-`/Users/aanya/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk`. A debug APK is free to build and
+create it with `sdk.dir=/Users/<your-username>/Library/Android/sdk`. The APK is generated at
+`~/Library/Caches/TapSaath/app-build/outputs/apk/debug/app-debug.apk`. A debug APK is free to build and
 sideload; no Play Store account is required.
 
 Test just the pure Kotlin reducer, without an Android SDK:
@@ -117,3 +119,79 @@ TapSaath observed an action in another app.
 
 Voice foundation is implemented; end-to-end validation with an installed speech provider remains required. Capture, overlays,
 backend and automatic observation belong to subsequent milestones.
+
+## Live Product Demo
+
+- **Website:** https://tapsaath-web.vercel.app/
+- **Android APK:** https://github.com/aanya963/tapsaath-web/releases/tag/v0.1.0
+- **Web Companion Source:** https://github.com/aanya963/tapsaath-web
+
+## Quick Start with Docker
+
+Prerequisite: Docker with Docker Compose.
+
+Run the following command from the repository root:
+
+    docker compose up --build
+
+Open http://localhost:3000 in your browser.
+
+The web companion includes interactive sample guidance
+workflows and requires no API keys or environment variables.
+
+## Native Android Experience
+
+TapSaath is a native Android AI-powered phone companion.
+
+Its core functionality relies on Android-specific capabilities,
+including floating overlays, screen capture, voice recognition,
+hands-free assistance and AI-powered screen understanding.
+
+Download the APK from the release link above and install it
+on an Android device running Android 8.0 or later.
+
+Built-in demonstration workflows work without API keys.
+Live AI guidance requires a configured private AI connection.
+
+The Docker-compatible web companion is an interactive
+product demonstration, not a replacement for the native
+Android application.
+
+
+## Live Product Demo
+
+- **Website:** https://tapsaath-web.vercel.app/
+- **Android APK:** https://github.com/aanya963/tapsaath-web/releases/tag/v0.1.0
+- **Web Companion Source:** https://github.com/aanya963/tapsaath-web
+
+## Quick Start with Docker
+
+Prerequisite: Docker with Docker Compose.
+
+Run the following command from the repository root:
+
+    docker compose up --build
+
+Open http://localhost:3000 in your browser.
+
+The web companion includes interactive sample guidance
+workflows and requires no API keys or environment variables.
+
+## Native Android Experience
+
+TapSaath is a native Android AI-powered phone companion.
+
+Its core functionality relies on Android-specific capabilities,
+including floating overlays, screen capture, voice recognition,
+hands-free assistance and AI-powered screen understanding.
+
+Download the APK from the release link above and install it
+on an Android device running Android 8.0 or later.
+
+Built-in demonstration workflows work without API keys.
+Live AI guidance requires a configured private AI connection.
+
+The Docker-compatible web companion is an interactive
+product demonstration, not a replacement for the native
+Android application.
+

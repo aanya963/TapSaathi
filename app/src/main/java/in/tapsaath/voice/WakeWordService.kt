@@ -20,7 +20,10 @@ import java.io.File
 object WakeState {
     val enabled=MutableStateFlow(false)
     val status=MutableStateFlow("off")
+    /** How the last hands-free command ended, so the app and floating panel can show it. */
+    val result=MutableStateFlow<HandsFreeResult?>(null)
 }
+data class HandsFreeResult(val status:Int,val heard:String)
 /** Opt-in foreground microphone session; wake audio stays local, never stored. */
 class WakeWordService:Service(),RecognitionListener {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
@@ -53,7 +56,20 @@ class WakeWordService:Service(),RecognitionListener {
             AudioActivity.releaseWakeInput={pauseDetector()}
             voice.onListeningChanged={ active ->
                 voiceBusy=active
-                if(active){pauseDetector();WakeState.status.value="listening"}else scheduleArm()
+                if(active){WakeState.result.value=null;pauseDetector();WakeState.status.value="listening"}else scheduleArm()
+            }
+            voice.onOutcome={ status,heard ->
+                WakeState.result.value=HandsFreeResult(status,heard)
+                // A text toast is visible even when another app is in front.
+                if(status!=R.string.voice_ready)android.widget.Toast.makeText(this,status,android.widget.Toast.LENGTH_LONG).show()
+                // If recognition never started, nothing else would re-arm the wake phrase.
+                voiceBusy=false;scheduleArm()
+                if(status!=R.string.voice_ready){
+                    // Someone using hands-free may not be looking at the screen. Speech output is Hindi.
+                    val hindi=createConfigurationContext(android.content.res.Configuration(resources.configuration).apply{setLocale(java.util.Locale.forLanguageTag("hi"))})
+                    voice.enabled=`in`.tapsaath.data.SessionStore.speechEnabled.value
+                    voice.speak(hindi.getString(status))
+                }
             }
             scope.launch {
                 var opened:Model?=null
@@ -123,7 +139,7 @@ class WakeWordService:Service(),RecognitionListener {
     override fun onDestroy(){
         stopping=true;AudioActivity.releaseWakeInput=null;scope.cancel();pauseDetector()
         if(::voice.isInitialized)voice.close()
-        model?.close();model=null;WakeState.enabled.value=false
+        model?.close();model=null;WakeState.enabled.value=false;WakeState.result.value=null
         if(WakeState.status.value !in listOf("model_error","microphone_error"))WakeState.status.value="off"
         super.onDestroy()
     }

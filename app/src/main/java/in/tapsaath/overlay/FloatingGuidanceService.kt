@@ -34,6 +34,9 @@ class FloatingGuidanceService : Service() {
     private var windowAdded = false
     private var expanded = false
     private var highlight:android.view.View?=null
+    private var dragging = false
+    private var closeTarget: TextView? = null
+    private var closeTargetActive: Boolean? = null
     private lateinit var voice: VoiceController
     private var lastSpeech = ""
     private val indigo = Color.rgb(52,63,133)
@@ -72,6 +75,7 @@ class FloatingGuidanceService : Service() {
             scope.launch { ScreenContextStore.busy.collect { render() } }
             scope.launch { ScreenContextStore.error.collect { render() } }
             scope.launch { WakeState.status.collect { render() } }
+            scope.launch { WakeState.result.collect { render() } }
             scope.launch { ScreenContextStore.guide.collect { guide ->
                 render();showHighlight()
                 if(guide!=null && SessionStore.session.value?.state!=AssistantState.PAUSED)voice.speak(guide.spoken)
@@ -108,6 +112,8 @@ class FloatingGuidanceService : Service() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun render() {
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return }
+        // Rebuilding the views would replace the handle under the finger and break the drag.
+        if (dragging) return
         val ctx = localized()
         val box = root ?: LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -140,12 +146,24 @@ class FloatingGuidanceService : Service() {
                     val dx=event.rawX-downX; val dy=event.rawY-downY
                     if (abs(dx)+abs(dy)>dp(8)) moved=true
                     if(moved) {
+                        if(!dragging){dragging=true;showCloseTarget()}
+                        highlightCloseTarget(overCloseTarget(event.rawX,event.rawY))
                         params.x=(startX+dx.toInt()).coerceIn(0, maxOf(0,resources.displayMetrics.widthPixels-box.width))
                         params.y=(startY+dy.toInt()).coerceIn(0, maxOf(0,resources.displayMetrics.heightPixels-box.height-dp(32)))
                         try { wm.updateViewLayout(box,params) } catch (_: IllegalArgumentException) { stopSelf() }
                     }; true
                 }
-                MotionEvent.ACTION_UP -> { if(!moved) view.performClick(); true }
+                MotionEvent.ACTION_UP -> {
+                    if(!moved) view.performClick()
+                    else {
+                        val close=overCloseTarget(event.rawX,event.rawY)
+                        endDrag()
+                        // Closes only the floating assistant, the same as its Hide button.
+                        if(close) stopSelf() else render()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> { if(dragging){endDrag();render()}; true }
                 else -> true
             }
         }
@@ -166,10 +184,14 @@ class FloatingGuidanceService : Service() {
             val session = SessionStore.session.value
             label(ctx.getString(if(ScreenContextStore.sharing.value)R.string.screen_ai_notice else R.string.floating_notice))
             if(WakeState.enabled.value)label(ctx.getString(if(WakeState.status.value=="armed")R.string.wake_armed else if(WakeState.status.value=="listening")R.string.voice_listening else R.string.wake_loading))
+            WakeState.result.value?.let { result ->
+                if(result.heard.isNotBlank())label(ctx.getString(R.string.hands_free_heard,result.heard))
+                if(result.status!=R.string.voice_ready)label(ctx.getString(result.status))
+            }
             if(ScreenContextStore.sharing.value) {
                 val guide=ScreenContextStore.guide.value
                 if(guide!=null)label(guide.instruction)
-                ScreenContextStore.error.value?.let { label(it) }
+                ScreenContextStore.error.value?.let { label(ctx.getString(`in`.tapsaath.ui.screenErrorMessage(it))) }
                 button(ctx.getString(if(ScreenContextStore.busy.value)R.string.analyzing_screen else R.string.analyze_screen),!ScreenContextStore.busy.value && session?.state!=AssistantState.PAUSED){ScreenContextStore.request()}
                 if(guide!=null)button(ctx.getString(R.string.repeat),session?.state!=AssistantState.PAUSED){voice.speak(guide.spoken)}
                 if(session!=null){
@@ -206,6 +228,44 @@ class FloatingGuidanceService : Service() {
             if(windowAdded) wm.updateViewLayout(box,params) else { wm.addView(box,params); windowAdded=true }
         } catch (error: RuntimeException) { android.util.Log.w("FloatingGuidance", "Unable to show overlay", error); stopSelf() }
     }
+    private fun showCloseTarget() {
+        if (closeTarget != null) return
+        val cross = TextView(this).apply {
+            text = "✕"; textSize = 28f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
+            contentDescription = localized().getString(R.string.hide_floating)
+        }
+        val layout = WindowManager.LayoutParams(dp(72), dp(72), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT)
+            .apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(48) }
+        try { wm.addView(cross, layout); closeTarget = cross } catch (_: RuntimeException) { return }
+        closeTargetActive = null
+        highlightCloseTarget(false)
+    }
+    private fun highlightCloseTarget(active: Boolean) {
+        val cross = closeTarget ?: return
+        if (closeTargetActive == active) return
+        closeTargetActive = active
+        cross.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (active) Color.rgb(198, 40, 40) else Color.argb(210, 40, 40, 48))
+            setStroke(dp(2), Color.WHITE)
+        }
+        val scale = if (active) 1f else 0.85f
+        cross.scaleX = scale; cross.scaleY = scale
+    }
+    private fun overCloseTarget(x: Float, y: Float): Boolean {
+        val cross = closeTarget ?: return false
+        if (cross.width == 0) return false
+        val location = IntArray(2)
+        cross.getLocationOnScreen(location)
+        // Slightly larger than the circle, so it is easy to drop onto.
+        return DismissTarget.contains(x, y, location[0] + cross.width / 2f, location[1] + cross.height / 2f, dp(60).toFloat())
+    }
+    private fun endDrag() {
+        dragging = false
+        closeTarget?.let { try { wm.removeView(it) } catch (_: RuntimeException) {} }
+        closeTarget = null
+    }
     private fun showHighlight() {
         highlight?.let { try{wm.removeView(it)}catch(_:Exception){} };highlight=null
         if(!ScreenContextStore.sharing.value)return
@@ -227,7 +287,7 @@ class FloatingGuidanceService : Service() {
         try{wm.addView(marker,layout);highlight=marker}catch(_:RuntimeException){}
     }
     override fun onDestroy() {
-        scope.cancel(); voice.close()
+        scope.cancel(); voice.close(); endDrag()
         highlight?.let { try{wm.removeView(it)}catch(_:Exception){} };highlight=null
         root?.let { if(windowAdded) wm.removeView(it) }; windowAdded=false; root=null
         SessionStore.overlayActive.value=false
