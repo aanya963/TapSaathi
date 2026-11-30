@@ -119,3 +119,79 @@ TapSaath observed an action in another app.
 
 Voice foundation is implemented; end-to-end validation with an installed speech provider remains required. Capture, overlays,
 backend and automatic observation belong to subsequent milestones.
+
+## Live Product Demo
+
+- **Website:** https://tapsaath-web.vercel.app/
+- **Android APK:** https://github.com/aanya963/tapsaath-web/releases/tag/v0.1.0
+- **Web Companion Source:** https://github.com/aanya963/tapsaath-web
+
+## Quick Start with Docker
+
+Prerequisite: Docker with Docker Compose.
+
+Run the following command from the repository root:
+
+    docker compose up --build
+
+Open http://localhost:3000 in your browser.
+
+The web companion includes interactive sample guidance
+workflows and requires no API keys or environment variables.
+
+## Native Android Experience
+
+TapSaath is a native Android AI-powered phone companion.
+
+Its core functionality relies on Android-specific capabilities,
+including floating overlays, screen capture, voice recognition,
+hands-free assistance and AI-powered screen understanding.
+
+Download the APK from the release link above and install it
+on an Android device running Android 8.0 or later.
+
+Built-in demonstration workflows work without API keys.
+Live AI guidance requires a configured private AI connection.
+
+The Docker-compatible web companion is an interactive
+product demonstration, not a replacement for the native
+Android application.
+
+
+## Live Product Demo
+
+- **Website:** https://tapsaath-web.vercel.app/
+- **Android APK:** https://github.com/aanya963/tapsaath-web/releases/tag/v0.1.0
+- **Web Companion Source:** https://github.com/aanya963/tapsaath-web
+
+## Quick Start with Docker
+
+Prerequisite: Docker with Docker Compose.
+
+Run the following command from the repository root:
+
+    docker compose up --build
+
+Open http://localhost:3000 in your browser.
+
+The web companion includes interactive sample guidance
+workflows and requires no API keys or environment variables.
+
+## Native Android Experience
+
+TapSaath is a native Android AI-powered phone companion.
+
+Its core functionality relies on Android-specific capabilities,
+including floating overlays, screen capture, voice recognition,
+hands-free assistance and AI-powered screen understanding.
+
+Download the APK from the release link above and install it
+on an Android device running Android 8.0 or later.
+
+Built-in demonstration workflows work without API keys.
+Live AI guidance requires a configured private AI connection.
+
+The Docker-compatible web companion is an interactive
+product demonstration, not a replacement for the native
+Android application.
+
